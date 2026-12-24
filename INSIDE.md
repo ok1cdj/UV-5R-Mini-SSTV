@@ -203,7 +203,6 @@ repository.
 ## Tried on a radio, and not yet
 
 - The radio app on a radio: building it for pi32v2, its size, the heap, the cost of a sample, the time of a display row, overflows.
-- Bluetooth between the radio and a phone; it was tried with Chrome on a PC.
 - With a PC connected over Bluetooth, 0.1 heard the tone and found no picture (2026-12-23); without a link it received whole pictures. Lost
   samples do the same on the PC, from about 2 %. 0.2 asks for a longer interval: a whole picture came
   over Bluetooth with 1.1 to 1.5 % lost, but its rows waved. 0.3 makes the missing samples up:
@@ -228,7 +227,7 @@ repository.
   end, tuned to +15 and to -15 kHz on the way. Its rows were in place after both losses, of about 6 and 4.5 s, and up to 3 points of 128
   off in the first 5 s. By eye, noise began at 10 kHz off and at 15 kHz nothing was left. The signal was strong; a weak one may bear less.
   How long a step leaves the radio deaf is not measured. A pass of the ISS has not been tried.
-- The page on a phone: real Web Bluetooth, sharing, installing. It ran in headless Chrome with a made-up Bluetooth device.
+- Sharing a picture from the page and installing the page on a phone. Receiving pictures on a phone works (2026-12-24).
 - STD or FLAT: one picture each from an IC-705 (2026-12-23) had the same colours and noise. STD stays the default.
 
 - Robot 36 with 0.6 on a radio (2026-12-23): two whole pictures on the display from an IC-705, one with a link and one without. With a link

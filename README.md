@@ -22,8 +22,8 @@ It takes the pictures from the radio over Bluetooth and keeps them. Chrome on An
 Left: version 1.0 on a radio, Robot 36 from an IC-705 on 437.550 MHz into a dummy load, as the page saved it over Bluetooth on 2026-12-24.
 Right: the same picture on the radio.
 
-**This is a beta.** It was tried on one radio (NRFB, SQ3A Edition 2.2.9b) with a signal from an IC-705. It has not been tried on a pass of the ISS,
-on an NRF radio, on the original Open UV-5R Mini firmware or with the page on a phone.
+**This is a beta.** It was tried on one radio (NRFB, SQ3A Edition 2.2.9b) with a signal from an IC-705, and with the page on a computer and on
+a phone. It has not been tried on a pass of the ISS, on an NRF radio or on the original Open UV-5R Mini firmware.
 
 ## Install
 

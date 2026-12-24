@@ -22,8 +22,8 @@ Převezme snímky z rádia přes Bluetooth a uloží je. Stačí Chrome na Andro
 Vlevo: verze 1.0 v rádiu, Robot 36 z IC-705 na 437,550 MHz do umělé zátěže, jak ho stránka uložila přes Bluetooth 24. 12. 2026.
 Vpravo: tentýž snímek na displeji rádia.
 
-**Je to beta.** Vyzkoušená je na jednom rádiu (NRFB, SQ3A Edition 2.2.9b) se signálem z IC-705. Nevyzkoušený je přelet ISS, rádio NRF,
-původní firmware Open UV-5R Mini a stránka na telefonu.
+**Je to beta.** Vyzkoušená je na jednom rádiu (NRFB, SQ3A Edition 2.2.9b) se signálem z IC-705, stránka na počítači i na telefonu.
+Nevyzkoušený je přelet ISS, rádio NRF a původní firmware Open UV-5R Mini.
 
 ## Instalace
 

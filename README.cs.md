@@ -5,7 +5,13 @@ na PC6 appka nic nepřijme.
 
 Appka pro rádia s firmwarem [Open UV-5R Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini) nebo s jeho verzí
 [SQ3A Edition](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A). Přijímá snímky SSTV v módech Robot 36 a PD120, které vysílá ISS, ukazuje je na displeji a
-přes Bluetooth je posílá na [webovou stránku](https://ok1cdj.github.io/UV-5R-Mini-SSTV/), která je ukládá. Appka jen přijímá.
+přes Bluetooth je posílá na [webovou stránku](https://uv5r-sstv.ok1cdj.com/), která je ukládá. Appka jen přijímá.
+
+## 📺 [Otevřít webovou appku: uv5r-sstv.ok1cdj.com](https://uv5r-sstv.ok1cdj.com/)
+
+Převezme snímky z rádia přes Bluetooth a uloží je. Stačí Chrome na Androidu nebo na počítači, nic se neinstaluje.
+
+## 📻 [Nainstalovat SSTV do rádia](https://uv5r.sq3a.pl/remote.html?add=ok1cdj/UV-5R-Mini-SSTV#apps)
 
 [English](README.md) · [Jak to funguje (anglicky)](INSIDE.md)
 
@@ -25,7 +31,7 @@ původní firmware Open UV-5R Mini a stránka na telefonu.
 2. Nahrajte firmware pro svůj typ rádia, pokud ho v něm ještě nemáte.
 3. Otevřete [stránku Apps s předvyplněným repozitářem](https://uv5r.sq3a.pl/remote.html?add=ok1cdj/UV-5R-Mini-SSTV#apps). V části *Apps from other people* stiskněte Add,
    připojte rádio a nainstalujte SSTV. Ručně totéž: vložte `https://github.com/ok1cdj/UV-5R-Mini-SSTV`.
-4. V rádiu otevřete SSTV. Chcete-li snímky v telefonu nebo počítači, otevřete v Chromu <https://ok1cdj.github.io/UV-5R-Mini-SSTV/> a připojte se. iPhone ani
+4. V rádiu otevřete SSTV. Chcete-li snímky v telefonu nebo počítači, otevřete v Chromu <https://uv5r-sstv.ok1cdj.com/> a připojte se. iPhone ani
    Firefox Web Bluetooth nemají.
 
 ## Zkouška bez ISS

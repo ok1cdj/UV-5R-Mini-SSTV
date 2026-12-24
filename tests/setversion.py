@@ -7,7 +7,7 @@ import sys
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../docs')
 SW = os.path.join(WEB, 'sw.js')
-files = sorted(f for f in os.listdir(WEB) if f != 'sw.js')
+files = sorted(f for f in os.listdir(WEB) if f not in ('sw.js', 'CNAME'))
 h = hashlib.sha256()
 for f in files:
     h.update(f.encode() + open(os.path.join(WEB, f), 'rb').read())

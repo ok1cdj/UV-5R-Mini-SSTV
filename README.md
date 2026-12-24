@@ -5,7 +5,13 @@ to PC6 the app receives nothing.
 
 An app for radios with the [Open UV-5R Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini) firmware or its
 [SQ3A Edition](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A). It receives SSTV pictures in Robot 36 and PD120, as sent by the ISS, shows them on
-the display and sends them over Bluetooth to a [web page](https://ok1cdj.github.io/UV-5R-Mini-SSTV/) that keeps them. It only receives.
+the display and sends them over Bluetooth to a [web page](https://uv5r-sstv.ok1cdj.com/) that keeps them. It only receives.
+
+## 📺 [Open the web app: uv5r-sstv.ok1cdj.com](https://uv5r-sstv.ok1cdj.com/)
+
+It takes the pictures from the radio over Bluetooth and keeps them. Chrome on Android or on a computer, nothing to install.
+
+## 📻 [Install SSTV on the radio](https://uv5r.sq3a.pl/remote.html?add=ok1cdj/UV-5R-Mini-SSTV#apps)
 
 [Česky](README.cs.md) · [How it works](INSIDE.md)
 
@@ -25,7 +31,7 @@ on an NRF radio, on the original Open UV-5R Mini firmware or with the page on a 
 2. Put the firmware for your kind of radio on it, if it is not there yet.
 3. Open the [Apps page with this repository filled in](https://uv5r.sq3a.pl/remote.html?add=ok1cdj/UV-5R-Mini-SSTV#apps). Under *Apps from other people* press Add,
    connect the radio and install SSTV. The same by hand: paste `https://github.com/ok1cdj/UV-5R-Mini-SSTV`.
-4. Open SSTV on the radio. For the pictures on a phone or a computer open <https://ok1cdj.github.io/UV-5R-Mini-SSTV/> in Chrome and connect. iPhones and Firefox
+4. Open SSTV on the radio. For the pictures on a phone or a computer open <https://uv5r-sstv.ok1cdj.com/> in Chrome and connect. iPhones and Firefox
    have no Web Bluetooth.
 
 ## Try it without the ISS

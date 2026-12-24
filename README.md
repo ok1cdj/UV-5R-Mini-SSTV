@@ -13,6 +13,8 @@ It takes the pictures from the radio over Bluetooth and keeps them. Chrome on An
 
 ## 📻 [Install SSTV on the radio](https://uv5r.sq3a.pl/remote.html?add=ok1cdj/UV-5R-Mini-SSTV#apps)
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/ok1cdj)
+
 [Česky](README.cs.md) · [How it works](INSIDE.md)
 
 | Received by the radio | The radio |

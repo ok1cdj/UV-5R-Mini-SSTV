@@ -13,6 +13,8 @@ Převezme snímky z rádia přes Bluetooth a uloží je. Stačí Chrome na Andro
 
 ## 📻 [Nainstalovat SSTV do rádia](https://uv5r.sq3a.pl/remote.html?add=ok1cdj/UV-5R-Mini-SSTV#apps)
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/ok1cdj)
+
 [English](README.md) · [Jak to funguje (anglicky)](INSIDE.md)
 
 | Přijato rádiem | Rádio |

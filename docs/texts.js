@@ -77,6 +77,7 @@ const cs = {
   errSave: 'Snímky se nepodařilo uložit na disk. Zkontrolujte volné místo nebo vyberte jinou složku.',
   errRemove: 'Snímky se nepodařilo smazat. Obnovte stránku a zkuste to znovu.',
 
+  coffee: 'Kup mi kávu',
   help: 'Nápověda',
   helpText: [                            // an item with a link: [text, address]
     ['Co je potřeba', [
@@ -203,6 +204,7 @@ const en = {
   errSave: 'The pictures could not be saved to disk. Check the free space or choose another folder.',
   errRemove: 'The pictures could not be deleted. Reload the page and try again.',
 
+  coffee: 'Buy me a coffee',
   help: 'Help',
   helpText: [
     ['What you need', [

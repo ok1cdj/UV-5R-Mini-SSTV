@@ -38,8 +38,16 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+COUNTER = 'https://stats.ok1cdj.com/'
+
+
+async def uncounted(ctx):                    # the tests are not visits: an empty script instead of the counter
+    await ctx.route(COUNTER + '**', lambda r: r.fulfill(content_type='application/javascript', body=''))
+
+
 async def opened(browser, url, fake=False, **kw):
     ctx = await browser.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='cs-CZ', **kw)
+    await uncounted(ctx)
     if fake:
         await ctx.add_init_script(FAKE)
     page = await ctx.new_page()
@@ -112,8 +120,8 @@ async def clean(browser, url):
     await page.wait_for_selector('#list li')
     check('delete and undo', gone == 0)
     await many(page)
-    other = [u for u in page.asked if not u.startswith(url.removesuffix('docs/')) and not u.startswith('blob:')]
-    check('no request leaves the site, no errors', not other and not page.errors, str(other + page.errors) if other or page.errors else '')
+    other = [u for u in page.asked if not u.startswith(url.removesuffix('docs/')) and not u.startswith(('blob:', COUNTER))]
+    check('no request leaves the site but the counter, no errors', not other and not page.errors, str(other + page.errors) if other or page.errors else '')
     await ctx.close()
 
 
@@ -260,6 +268,7 @@ async def languages(browser, url):
     check('remembered, nothing wider than the phone', await page.inner_text('h1') == 'SSTV from the radio' and not sideways and not page.errors, str(page.errors) if page.errors else '')
     await ctx.close()
     ctx = await browser.new_context(locale='de-DE', viewport={'width': 1280, 'height': 900})
+    await uncounted(ctx)
     page = await ctx.new_page()
     await page.goto(url)
     check('another language gets English', await page.inner_text('#help > summary') == 'Help')

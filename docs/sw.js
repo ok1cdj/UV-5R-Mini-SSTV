@@ -1,6 +1,6 @@
 // The page from the phone's own copy, so it opens without a network. VERSION is a hash of the files (tests/setversion.py --check checks
 // it and says the new one): a changed page is a new copy, taken whole.
-const VERSION = 'ab9a2bac4d24';
+const VERSION = '1876043c2c5d';
 const FILES = ['./', 'index.html', 'style.css', 'ui.js', 'protocol.js', 'image.js', 'ble.js', 'store.js', 'texts.js',
   'manifest.webmanifest', 'icon-32.png', 'icon-192.png', 'icon-512.png'];
 const CACHE = 'sstv-' + VERSION;

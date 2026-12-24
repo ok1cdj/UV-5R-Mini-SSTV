@@ -95,4 +95,6 @@ dialog p { padding: .75rem 1rem 0; }
 }
 
 .foot { padding: 1.5rem 1rem 2rem; text-align: center; }
+.foot p { margin: 1rem 0 0; }
+.foot p a { color: var(--limb); font-weight: 700; }
 .coffee { display: inline-block; padding: .6rem 1.1rem; border-radius: .5rem; background: #ffdd00; color: #14202b; font-weight: 700; text-decoration: none; }

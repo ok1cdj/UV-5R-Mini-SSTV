@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://stats.ok1cdj.com; connect-src 'self' https://stats.ok1cdj.com; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#d5e3ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1f33" media="(prefers-color-scheme: dark)">
 <title>SSTV z rádia</title>
@@ -12,6 +12,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="ui.js"></script>
+<!-- after ui.js: a slow answer must not hold the page back -->
+<script defer src="https://stats.ok1cdj.com/analytics-x7f2" data-website-id="9e22ef1a-24d9-4669-a5a6-0f0933d4d5c7"></script>
 </head>
 <body>
 <header class="top">
@@ -57,6 +59,7 @@
 
 <footer class="foot">
   <a class="coffee" href="https://www.buymeacoffee.com/ok1cdj" target="_blank" rel="noopener"><span aria-hidden="true">☕</span> <span data-t="coffee"></span></a>
+  <p><a href="https://apps.ok1cdj.com" target="_blank" rel="noopener" data-t="moreApps"></a></p>
 </footer>
 
 <dialog id="viewer">

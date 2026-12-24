@@ -78,6 +78,7 @@ const cs = {
   errRemove: 'Snímky se nepodařilo smazat. Obnovte stránku a zkuste to znovu.',
 
   coffee: 'Kup mi kávu',
+  moreApps: 'Další aplikace pro radioamatéry',
   help: 'Nápověda',
   helpText: [                            // an item with a link: [text, address]
     ['Co je potřeba', [
@@ -205,6 +206,7 @@ const en = {
   errRemove: 'The pictures could not be deleted. Reload the page and try again.',
 
   coffee: 'Buy me a coffee',
+  moreApps: 'More apps for radio amateurs',
   help: 'Help',
   helpText: [
     ['What you need', [

@@ -127,9 +127,9 @@ Cost: about 6 ns a sample on the PC. The cost on the radio is not measured. 24 0
 
 ## The page
 
-`docs/` is plain HTML, CSS and JavaScript modules, without a build step, for Chrome on Android. It asks nothing of other sites; after
-the first visit it opens without a network. The interface is Czech or English, by the browser's language until the
-button at the top changes it; all texts, the help too, are in `docs/texts.js`.
+`docs/` is plain HTML, CSS and JavaScript modules, without a build step, for Chrome on Android. After the first visit it opens
+without a network. It asks one other site, the visit counter (Umami at stats.ok1cdj.com), and works without it. The interface is Czech
+or English, by the browser's language until the button at the top changes it; all texts, the help too, are in `docs/texts.js`.
 
 | File | What |
 | --- | --- |

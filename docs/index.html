@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#d5e3ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1f33" media="(prefers-color-scheme: dark)">
+<title>SSTV z rádia</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="ui.js"></script>
+</head>
+<body>
+<header class="top">
+  <h1 data-t="title"></h1>
+  <p class="link" id="link" data-state="off" role="status"></p>
+  <button class="language" id="language" type="button"></button>
+</header>
+<p class="for"><span data-t="forRadio"></span> <button id="needs" type="button" data-t="needs"></button></p>
+
+<main>
+  <section class="live">
+    <div class="frame">
+      <canvas id="picture" class="picture" width="128" height="99" role="img"></canvas>
+      <canvas id="rail" class="rail" width="1" height="99" role="img"></canvas>
+    </div>
+    <p class="now"><strong id="progress"></strong><span id="mode"></span></p>
+    <p class="hint" id="hint" role="status"></p>
+    <p class="facts"><span id="signal"></span><span id="bad"></span></p>
+    <p class="error" id="error" role="alert" hidden></p>
+    <button class="main" id="connect" type="button"></button>
+  </section>
+
+  <section class="gallery" aria-labelledby="gallery-title">
+    <h2 id="gallery-title" data-t="gallery"></h2>
+    <p class="none" id="none" data-t="galleryEmpty"></p>
+    <div class="bulk" id="bulk" hidden>
+      <button class="second" id="save-many" type="button"></button>
+      <button class="second" id="remove-many" type="button"></button>
+    </div>
+    <ul id="list"></ul>
+  </section>
+
+  <details class="help" id="help">
+    <summary data-t="help"></summary>
+    <div id="help-text"></div>
+  </details>
+
+  <details class="log">
+    <summary data-t="log"></summary>
+    <ol id="log"></ol>
+  </details>
+</main>
+
+<dialog id="viewer">
+  <img id="view" class="picture" alt="">
+  <p id="view-text"></p>
+  <div class="actions">
+    <a class="main" id="download" data-t="download"></a>
+    <button class="second" id="share" type="button" data-t="share"></button>
+    <button class="second" id="remove" type="button" data-t="remove"></button>
+    <button class="second" id="close" type="button" data-t="close"></button>
+  </div>
+</dialog>
+
+<dialog id="sure" aria-labelledby="sure-text">
+  <p id="sure-text"></p>
+  <div class="actions">
+    <button class="second" id="sure-no" type="button" data-t="keep"></button>
+    <button class="second" id="sure-yes" type="button" data-t="remove"></button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button id="undo" type="button" data-t="undo"></button></div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>running</title>
+<style>body { font: 15px/1.5 system-ui; margin: 2em; } .bad { color: #b00020; font-weight: 600; }</style>
+<h1>The page's modules</h1>
+<!-- python3 -m http.server then /tests/unit.html; or tests/unit.py -->
+<ol id="list"></ol>
+<script type="module">
+  import { runAll } from './harness.js';
+  try {
+    await import('./protocol_test.js');
+    await import('./page_test.js');
+    await runAll();
+  } catch (e) { window.results = [{ name: 'loading', error: String(e) }]; document.title = String(e); }
+</script>
+</html>

@@ -150,7 +150,7 @@ int le_hci_send_acl_packet(const uint8_t *p, uint16_t n)
 }
 static void interval(void)               // a connection event
 {
-	unsigned most = per_event ? per_event : wide < 64u ? 5u : 2u;   // as measured: 22 a second at 80 to 100 ms, all of the 150 at 30 ms
+	unsigned most = per_event ? per_event : wide < 64u ? 5u : 2u;   // as measured: 22 a second at 80 to 100 ms, all of the 150 at 30 ms; six may go
 	unsigned k = held < most ? held : most;
 
 	if (!linked || stalled || !k)
@@ -296,7 +296,7 @@ static bool run(unsigned ms)
 		if (!samples(n))
 			return false;
 		ticks++;
-		if (wide <= 12u ? ticks % 3u != 0 : ticks % (wide / 8u) == 0)   // 15 ms, or what was asked for
+		if (wide <= 12u ? ticks % 3u != 0 : ticks * 8u % wide < 8u)   // 15 ms, or what was asked for
 			interval();
 		CHECK(tick(false) == APPS_STAY, "closed");
 	}
@@ -390,7 +390,7 @@ static void keys(void)
 	CHECK(key(KEY_ACT_EXIT) == APPS_EXIT, "EXIT");
 	close_app();
 	open_app();
-	CHECK(listens_on == 14450000u && reg2b == 0x0711 && s_keep.format == SSTV_F_PD, "remembered (%u saves)", saves);
+	CHECK(listens_on == 14450000u && reg2b == 0x0711 && s_keep.format == SSTV_F_PACK, "remembered (%u saves)", saves);
 	(void)run(2000);
 	CHECK(!s_ovr, "overflow");
 	(void)samples(24000 / 5);            // no tick for 200 ms: the wire went round
@@ -422,7 +422,7 @@ static void server(void)
 	CHECK(reply[0] == 5 && reply[1] == 0x12 && wide == 80, "128 points: asks for a long interval, %u", wide);
 	hash();
 	(void)run(300);
-	CHECK(wide == 24, "320 points: a short one, %u", wide);
+	CHECK(wide == 36, "320 points: a short one, %u", wide);
 	hash();
 	(void)run(300);
 	CHECK(wide == 80, "and back, %u", wide);
@@ -481,7 +481,7 @@ int main(int argc, char **argv)
 			connected();
 			listen();
 		}
-		if (strstr(what, "slow"))        // 67 packets a second: under half of what 320 points need
+		if (strstr(what, "slow"))        // 44 packets a second: too few for 320 points
 			per_event = 2;
 		for (unsigned s = 0; to_the_end; s++) {   // stall: the phone hears nothing for 3.5 s, just short of losing the link
 			stalled = strstr(what, "stall") && s % 40u >= 20u && s % 40u < 27u;

@@ -1,9 +1,9 @@
 // For the page's tests: a picture as the radio sends it, at PD120's pace or faster, in notifications of 20 bytes of which some are lost.
-import { FORMAT, MODE, STATE, LINE_MAX, encodeStart, encodeLine, encodeEnd, encodeStatus } from '../docs/protocol.js';
+import { FORMAT, MODE, STATE, LINE_MAX, PACK_MAX, encodeStart, encodeLine, encodeEnd, encodeStatus } from '../docs/protocol.js';
 
 export const PAIR_MS = 508.48;           // PD120: a pair of rows
 const PAIRS = 248;
-const SIZE = { [FORMAT.RGB565]: [128, 99], [FORMAT.PD]: [320, 496] };
+const SIZE = { [FORMAT.RGB565]: [128, 99], [FORMAT.PD]: [320, 496], [FORMAT.PACK]: [320, 496] };
 export const sizeOf = format => SIZE[format];
 
 // Bars, steps, thin lines and a disc: the test card, [r, g, b] of a point at 0..1
@@ -23,6 +23,23 @@ export function cardPixels(format) {
   const [w, h] = SIZE[format], out = new Uint8ClampedArray(4 * w * h);
   for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o += 4) out.set([...testCard((x + .5) / w, (y + .5) / h), 255], o);
   return out;
+}
+
+// a row in format 2: every step the best of the 16
+const STEPS = [0, 4, 10, 19, 32, 50, 78, 120];
+export function pack(d) {
+  const out = [d[0]];
+  let v = d[0];
+  d.forEach((to, i) => {
+    let best = 0, at = v;
+    for (let c = 0; c < 16; c++) {
+      const w = Math.max(0, Math.min(255, c & 8 ? v - STEPS[c & 7] : v + STEPS[c & 7]));
+      if (Math.abs(w - to) < Math.abs(at - to)) { best = c; at = w; }
+    }
+    v = at;
+    if (i & 1) out[out.length - 1] |= best << 4; else out.push(best);
+  });
+  return Uint8Array.from(out);
 }
 
 // All frames of a picture with the time (ms from START) at which the radio has them. rgba: sizeOf(format).
@@ -55,12 +72,17 @@ export function schedule(rgba, format, id) {
         p[2][x] = 128 + .564 * (rgba[a + 2] - ya + rgba[b + 2] - yb) / 2;
         p[3][x] = yb;
       }
-      p.forEach((d, plane) => row((k + (plane + 1) / 4) * PAIR_MS, k, plane, new Uint8Array(d), 1));
+      p.forEach((d, plane) => {
+        const at = (k + (plane + 1) / 4) * PAIR_MS;
+        if (format === FORMAT.PD) { row(at, k, plane, new Uint8Array(d), 1); return; }
+        const q = plane === 1 || plane === 2 ? Uint8Array.from({ length: w / 2 }, (_, i) => (d[2 * i] + d[2 * i + 1] + 1) >> 1) : new Uint8Array(d);
+        for (let x = 0; x < q.length; x += PACK_MAX) put(at, encodeLine({ id, row: k, plane, x, points: pack(q.subarray(x, x + PACK_MAX)) }));
+      });
     }
   }
   for (let t = 5000; t < PAIRS * PAIR_MS; t += 5000) put(t, start);
   for (let t = 0; t < PAIRS * PAIR_MS; t += 1000) put(t, encodeStatus({ state: STATE.IMAGE, rssi: Math.round(-95 + 30 * Math.sin(Math.PI * t / (PAIRS * PAIR_MS))), snr: 20 }));
-  put(PAIRS * PAIR_MS, encodeEnd({ id, rows: format === FORMAT.PD ? h / 2 : h, flags: 0 }));
+  put(PAIRS * PAIR_MS, encodeEnd({ id, rows: format === FORMAT.RGB565 ? h : h / 2, flags: 0 }));
   return out.sort((a, b) => a.at - b.at);
 }
 

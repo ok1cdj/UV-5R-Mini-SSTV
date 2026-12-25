@@ -1,7 +1,8 @@
 """The decoder (sstv_core.c, sstv_link.c) on made PD120 and Robot 36 signals: builds sstv_host.c, compares the pictures with the source, looks
 for slant, false starts and wrong frames. Needs numpy, Pillow and gcc.
   python3 tests/sstv_host.py [--save DIR]     --save: the decoded pictures as PNG
-  python3 tests/sstv_host.py --vectors        writes tests/pd120_rgb.frames and tests/pd120_yuv.frames for the page's tests"""
+  python3 tests/sstv_host.py --vectors        writes tests/pd120_rgb.frames and tests/pd120_pack.frames for the page's tests
+                                              (pd120_yuv.frames is format 1, as app 1.1 sent it)"""
 import os
 import subprocess
 import sys
@@ -41,6 +42,16 @@ def decode(fmt, s):
     return out, r.stdout
 
 
+def unpack(b):
+    """the points of a LINE of format 2, as sstv_proto.h describes it"""
+    v, out = b[0], []
+    for c in (n for x in b[1:] for n in (x & 15, x >> 4)):
+        step = (0, 4, 10, 19, 32, 50, 78, 120)[c & 7]
+        v = min(255, max(0, v - step if c & 8 else v + step))
+        out.append(v)
+    return out
+
+
 def pictures(frames):
     """(START's fields, points by plane and row (-1: not sent), END's rows and flags) of each picture"""
     out = []
@@ -55,6 +66,11 @@ def pictures(frames):
             assert f[1] == h[0]
             r, p, x, d = f[2] | f[3] << 8, f[4], f[5] | f[6] << 8, np.frombuffer(f[7:], np.uint8)
             if h[4]:
+                assert h[4] == 2
+                d = unpack(f[7:])
+                if p in (1, 2):                            # a colour has half the points
+                    x, d = 2 * x, np.repeat(d, 2)
+                assert x + len(d) <= 320
                 a[p, r, x:x + len(d)] = d
             else:
                 a[r, 2 * x:2 * x + len(d)] = d
@@ -139,7 +155,7 @@ def robot36(save):
     for name, kw, least in CASES36:
         s = sig(**kw)
         ps, pp = pictures(decode(0, s)[0]), pictures(decode(1, s)[0])
-        whole = [(p[0], p[2]) for p in ps + pp] == [((1, 3, 128, 96, 0), (96, 0)), ((1, 3, 320, 240, 1), (120, 0))]
+        whole = [(p[0], p[2]) for p in ps + pp] == [((1, 3, 128, 96, 0), (96, 0)), ((1, 3, 320, 240, 2), (120, 0))]
         if not whole:
             check('Robot 36, ' + name, False, 'pictures: %s' % [(p[0], p[2]) for p in ps + pp])
             continue
@@ -216,7 +232,7 @@ def main():
     if '--vectors' in sys.argv:
         s = G.signal(IM, snr=20)
         open(os.path.join(HERE, 'pd120_rgb.frames'), 'wb').write(decode(0, s)[1])
-        open(os.path.join(HERE, 'pd120_yuv.frames'), 'wb').write(decode(1, s[:24000 * 22])[1])
+        open(os.path.join(HERE, 'pd120_pack.frames'), 'wb').write(decode(1, s[:24000 * 22])[1])
         return 0
     for name, kw, least in CASES:
         s = G.signal(IM, **kw)
@@ -229,7 +245,7 @@ def main():
         if save:
             Image.fromarray(np.round(got).astype(np.uint8)).save(os.path.join(save, name.replace(' ', '_').replace('%', 'pc').replace(',', '') + '.png'))
         pp = pictures(decode(1, s)[0])
-        ok = len(pp) == 1 and pp[0][0] == (1, 1, 320, 496, 1) and pp[0][2] == (248, 0) and pp[0][1].min() >= 0
+        ok = len(pp) == 1 and pp[0][0] == (1, 1, 320, 496, 2) and pp[0][2] == (248, 0) and pp[0][1].min() >= 0
         d = shifts(pp[0][1][0][2:], Y[4::2])
         slant = np.polyfit(np.arange(len(d)), d, 1)[0] * len(d) / 5
         check(name, ok and a >= least and abs(slant) < 1 and np.percentile(abs(d), 95) < 5,

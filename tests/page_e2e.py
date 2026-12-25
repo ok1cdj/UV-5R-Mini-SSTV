@@ -196,18 +196,22 @@ async def lossy(browser, url):
     await ctx.close()
 
 
-async def planes(browser, url):
+async def planes(browser, url, fmt=1):
     ctx, page = await opened(browser, url, fake=True, color_scheme='dark')
-    await picture(page, 1, 2)
+    await picture(page, fmt, 2)
     await page.wait_for_timeout(500)
     await finished(page)
     w, h, _ = await page.evaluate(PIXELS)
-    check('320 points', (w, h) == (320, 496))
+    check('320 points, format %d' % fmt, (w, h) == (320, 496))
     await page.evaluate('scrollTo(0, 0)')
     await shot(page, 'dark')
     sideways = await page.evaluate('document.documentElement.scrollWidth > innerWidth')
     check('nothing wider than the phone, no errors', not sideways and not page.errors, str(page.errors) if page.errors else '')
     await ctx.close()
+
+
+async def packed(browser, url):
+    await planes(browser, url, 2)
 
 
 async def radio(browser, url):
@@ -283,7 +287,7 @@ async def main():
     url = 'http://localhost:%d/docs/' % srv.server_port
     async with async_playwright() as p:
         b = await p.chromium.launch(channel=os.environ.get('CHANNEL', 'chrome'))
-        for r in await asyncio.gather(*(f(b, url) for f in (clean, lossy, planes, radio, languages)), return_exceptions=True):
+        for r in await asyncio.gather(*(f(b, url) for f in (clean, lossy, planes, packed, radio, languages)), return_exceptions=True):
             if r:
                 check('ran to its end', False, repr(r))
         await b.close()

@@ -21,8 +21,10 @@ To share your own version, fork this repository, change `author` and raise `vers
   when the queue of 16 frames has room. Rows left at the end of a picture go at the interval of 320 points. The next picture is received
   over the last one from the top while that is still being sent. A phone that connects gets the picture from its first row, unless it had
   been sent to its end. Without 19 KB of heap in one piece, rows are sent as they come.
-- At 320 points there is no room for that: 96 frames are queued, and without room the oldest LINE or STATUS goes, never START or END. At 320 points it asks the phone for a 30 ms interval, because
-  they need about 150 packets a second and six an event make 200; at 128 points for 80 to 100 ms.
+- At 320 points there is no room for that: 96 frames are queued, 2.8 s of Robot 36 or 4.8 s of PD120, and without room the oldest LINE or
+  STATUS goes, never START or END. It asks the phone for a 45 ms interval, where six packets an event make 133 a second; at 128 points
+  for 80 to 100 ms. In format 2 Robot 36 needs about 105 packets a second and PD120 about 65. In format 1, up to 1.1, they needed 270 and
+  150, so a third or more of a Robot 36 picture did not reach the page.
 - Memory: about 19 KB from the heap for the ring, the decoder and the kept colours, about 15 KB of the scratch RAM for Bluetooth while the app is open.
 - The id of the first picture is taken from the clock, so that a phone does not go on with the picture before the app was opened.
 
@@ -62,7 +64,11 @@ Numbers are little endian.
 | `04` | STATUS | state u8, RSSI i8, SNR u8 |
 
 - Mode: 0 unknown, 1 PD120, 2 PD180, 3 Robot36.
-- Format 0: RGB565, 2 bytes a point, plane 0. Format 1: 1 byte a point; row is the line pair, plane is 0 Y1, 1 R-Y, 2 B-Y, 3 Y2.
+- Format 0: RGB565, 2 bytes a point, plane 0. Format 1 (the app up to 1.1): 1 byte a point; row is the line pair, plane is 0 Y1, 1 R-Y, 2 B-Y, 3 Y2.
+- Format 2 (from 1.2, 320 points): planes as in format 1, half a byte a point, and the colours have 160 points, x too. A LINE is the value before
+  its first point, then two points a byte, the low half first. Bits 0 to 2 of a half are the step from the point before, of 0, 4, 10, 19,
+  32, 50, 78 and 120; bit 3 set is down. The sum is held within 0 to 255. Every LINE can be read without the others. On the PC this costs an
+  error of 38 to 42 dB on a good signal, well below the noise received. A page older than 1.2 does not know it.
 - END flags: bit 0 sync was lost, bit 1 the beginning was missed.
 - State: 0 waiting, 1 tone or VIS heard, 2 receiving. At most one STATUS a second.
 - The radio repeats START with the same id every 5 s and after a phone connects. A START with the id already on the page does not
@@ -89,7 +95,7 @@ without system calls or floating point. Together they keep 4.4 KB, without the a
   heard in four rows. If it does not alternate, no picture is begun. That takes about 1.2 s. The display's 96 rows are the mean of
   two and a half each.
 - **Another PD mode** is a row in `MODES`.
-- Format 0 is the mean of 5 x 5 points of the picture, in both directions. In format 1 the display's picture is made from the 320 points.
+- Format 0 is the mean of 5 x 5 points of the picture, in both directions. At 320 points the display's picture is made from them.
 
 Two pictures close together: each START has a new id. A picture whose sync was lost for longer than that goes on as a new picture that
 starts at row 0.
@@ -141,14 +147,14 @@ or English, by the browser's language until the button at the top changes it; al
 | `ui.js`, `texts.js`, `style.css`, `index.html` | the interface |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | the offline copy and the installed app |
 
-- A point that did not come is dark grey. In format 1 a point whose colour did not come is shown in grey tones.
+- A point that did not come is dark grey. In formats 1 and 2 a point whose colour did not come is shown in grey tones.
 - The bar beside the picture has a mark for every row: blue whole, amber with gaps, dark none.
 - 5 s without rows close and save a picture. If its id comes again within 130 s of its start, it goes on, in the same gallery entry.
 - The gallery saves and deletes the ticked pictures, or all when none is ticked. Chrome asks for a folder and writes the PNGs there; without
   that (`showDirectoryPicker`) they are ordinary downloads. Deleting asks first and can be undone for 8 s.
-- PNGs are 640 points wide, without smoothing: 640 x 495 from format 0, 640 x 496 from format 1.
+- PNGs are 640 points wide, without smoothing: 640 x 495 from format 0, 640 x 496 from formats 1 and 2 (Robot 36: 640 x 480).
 - After a change run `python3 tests/setversion.py`. Without it phones keep the old copy; with `--check` it says whether that is needed.
-  The new copy is used after all tabs of the page are closed.
+  From 1.2 on the new copy is used at the next load of the page after it was fetched. Before, all tabs had to be closed first.
 
 **On a phone, from the PC,** to try a change. Web Bluetooth needs HTTPS or `localhost`. With USB debugging on:
 
@@ -183,7 +189,7 @@ page linked to it. The app's code is the real one; the radio, its Bluetooth and 
 The modules' tests also run in any browser: `python3 -m http.server`, then `/tests/unit.html`.
 
 `app_host.py` checks that the phone gets the same LINE and END frames as the decoder alone gives, in both formats, also after 3.5 s
-without a connection event at 128 points. It also covers samples lost as with Bluetooth, a phone that joins late, a link too slow for 320 points, the display, the
+without a connection event at 128 points. It also covers samples lost as with Bluetooth, a phone that joins late, a link too slow for Robot 36 at 320 points, the display, the
 answers to a phone's service discovery, 300,000 random packets, the keys, and that leaving puts everything back.
 
 `tests/sstvgen.py OUT.wav` makes a PD120 or Robot 36 recording, with noise, fades, a clock error or a late start.
@@ -241,6 +247,13 @@ repository.
   2026-12-24 all of it was on the page within 9 s after the end. The header was missed that time, so it began 2 to 3 rows late, with as many
   rows of noise at the bottom. A lost link and a page that connects after the picture have not been tried with 0.7 on a radio.
   On the PC, with 0.5 to 2 % of the samples lost, its rows wave less than
-  PD120's, because each has a pulse. At 320 points it would need 270 packets a second and the link takes 200, so rows are missing.
+  PD120's, because each has a pulse. At 320 points it needed 270 packets a second and the link takes 200, so rows were
+  missing; a user reported it on 2026-12-25. 1.2 sends format 2: on the PC all 1200 LINEs of a picture arrive.
+- 1.2 on the radio (2026-12-25), Robot 36 at 320 points from an IC-705 with a link at 30 ms: the whole picture reached the page. Its rows waved and it had
+  coloured dashes, most of them in upright bands, in Y about 110 of the 320 points apart. 30 ms are 109 points of Y, and five of them are
+  just one row of 150 ms, so the link takes samples at the same places of every row. With 45 ms, the same day and one
+  picture each: whole again, the bands fell apart into marks in every third row, as 45 ms repeats after three rows, 17 % of the points were
+  far off instead of 23 %, and the rows waved a little less. 128 points are still the ones to use. PD120 at 320 and at 128 points and two Robot 36 pictures in a row at 128
+  points reached the page without a point missing.
 
 The phone sends nothing to the radio in version 0; RX is there for later.

@@ -16,7 +16,7 @@ if not FW:
     sys.exit('clone https://github.com/kosonowski/Open-UV5R-Mini-SQ3A next to this repository, or set UV5R_FW to it')
 DIR = tempfile.mkdtemp()
 APP, DEC, REC, REC36 = (os.path.join(DIR, n) for n in ('app', 'dec', 'rec.s16', 'rec36.s16'))
-SCENES = ['128', '320', '128 alone', '128 late', '320 late', '128 stall', '320 stall', '320 slow', '128 waves', '320 waves', '128 waves alone',
+SCENES = ['128', '320', '128 alone', '128 late', '320 late', '128 stall', '320 stall', '320 slow', '320 robot stall', '320 robot slow', '128 waves', '320 waves', '128 waves alone',
           '128 robot', '320 robot', '128 robot waves', '320 robot waves',
           '128 small', '128 robot small', '128 after', '128 robot after', '128 again', '128 robot again', '128 robot twice', '128 switch', '128 tuned', '128 robot tuned', '128 robot gone']
 bad = 0
@@ -119,16 +119,13 @@ def main():
             ok &= place(fs) == place(ref) and ends(fs) == ends(ref) and near(fs) > 22
         elif kept:
             ok &= place(fs) == place(ref) and ends(fs) == ends(ref) and near(fs) > 28 and kinds[0] > (0 if 'after' in name else 5)
-        elif name in ('320', '128 small'):
-            ok &= lines(fs) == lines(ref) and ends(fs) == ends(ref) and kinds[0] > 20
+        elif name in ('320', '320 stall', '320 robot', '128 small'):
+            ok &= lines(fs) == lines(ref) and ends(fs) == ends(ref) and kinds[0] > (5 if 'robot' in name else 20)
         elif name.endswith('late'):          # START comes first, then every row from there on
             first = next(i for i, f in enumerate(fs) if f[0] == 2)
             ok &= any(f[0] == 1 and f[1:] == ref[0][1:] for f in fs[:first]) and lines(fs) == lines(ref)[-kinds[1]:] and ends(fs) == ends(ref) and kinds[1] > 300
-        elif name.startswith('320 robot'):   # 270 packets a second, the link takes 170: LINEs are missing
-            it = iter(f[2:7] for f in lines(ref))
-            ok &= all(f[2:7] in it for f in lines(fs)) and len(ends(fs)) == 1 and kinds[1] > .5 * len(lines(ref))
         elif 'waves' in name:
-            ok &= place(fs) == place(ref) and ends(fs) == ends(ref)
+            ok &= place(fs) == place(ref) and (ends(fs) == ends(ref) or 'robot' in name and len(ends(fs)) == 1)
         else:                                # rows are missing, in order otherwise; END came
             it = iter(lines(ref))
             ok &= all(f in it for f in lines(fs)) and ends(fs) == ends(ref) and kinds[1] < len(lines(ref))

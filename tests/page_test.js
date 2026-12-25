@@ -44,6 +44,15 @@ test('format 1: planes of a pair become two rows', () => {
   assert.deepEqual([p.row, p.lineState(3), p.lineState(2), p.missing], [8, 1, 0, 496]);
 });
 
+test('format 2: half a byte a point by hand, a colour for two points', () => {
+  assert.deepEqual([...P.unpack(Uint8Array.of(100, 0x10, 0xF9, 0x77, 0xFF, 0x08))], [100, 104, 100, 0, 120, 240, 120, 0, 0, 0]);
+  const p = new Picture({ id: 1, mode: 3, width: 320, height: 240, format: 2 }, 0);
+  const put = (plane, x, ...points) => p.line({ row: 3, plane, x, points: Uint8Array.from(points) });
+  assert.ok(put(0, 10, 100, 0) && put(1, 5, 178, 0) && put(2, 5, 128, 0) && put(3, 10, 50, 0));
+  assert.deepEqual([10, 11].map(x => [at(p, x, 6), at(p, x, 7)]), Array(2).fill([[170, 64, 100], [120, 14, 50]]));
+  assert.deepEqual([put(1, 159, 128, 0), put(0, 319, 0, 0), put(1, 158, 128, 0), put(0, 0, 9)], [false, false, true, false]);
+});
+
 test('LINE outside the picture is refused', () => {
   const p = new Picture(START, 0);
   assert.equal(p.line(line(1, 99)), false);
@@ -113,18 +122,18 @@ test('5 s without rows close the picture, the same id goes on with it', () => {
 
 test('a START that makes no sense is dropped', () => {
   const r = receiver();
-  for (const bad of [{ width: 0 }, { height: 5000 }, { format: 2 }, { format: 1, height: 99 }]) r.message({ ...START, ...bad });
-  assert.deepEqual([r.picture, r.names()], [null, ['drop', 'drop', 'drop', 'drop']]);
+  for (const bad of [{ width: 0 }, { height: 5000 }, { format: 3 }, { format: 1, height: 99 }, { format: 2, height: 99 }]) r.message({ ...START, ...bad });
+  assert.deepEqual([r.picture, r.names()], [null, ['drop', 'drop', 'drop', 'drop', 'drop']]);
 });
 
-test('the demo without loss gives its picture back, in both formats', () => {
-  for (const format of [0, 1]) {
+test('the demo without loss gives its picture back, in all formats', () => {
+  for (const format of [0, 1, 2]) {
     const rgba = cardPixels(format), { r, p } = feed(schedule(rgba, format, 5));
     assert.deepEqual([p.bad, r.picture.missing, r.picture.closed, r.picture.id], [0, 0, 'end', 5]);
     let worst = 0, sum = 0;
     for (let i = 0; i < rgba.length; i++) { const d = Math.abs(rgba[i] - r.picture.rgba[i]); worst = Math.max(worst, d); sum += d; }
     if (format === 0) assert.ok(worst <= 5, 'RGB565 steps, ' + worst);
-    assert.ok(sum / rgba.length < 3, 'mean error ' + sum / rgba.length);
+    assert.ok(sum / rgba.length < (format === 2 ? 4.5 : 3), 'mean error ' + sum / rgba.length);     // format 2 rounds the card's sharp edges
   }
 });
 
@@ -150,6 +159,15 @@ test("the radio's decoder and the page agree: pd120_rgb.frames shows the source"
   const { r: r1, p: p1 } = feed([{ bytes: await load('pd120_yuv.frames') }]);
   assert.deepEqual([p1.bad, r1.picture.width, r1.picture.height, r1.picture.flags], [0, 320, 496, P.END.LOST]);
   assert.ok(at(r1.picture, 220, 20).every((v, i) => Math.abs(v - [255, 0, 0][i]) < 40), String(at(r1.picture, 220, 20)));
+});
+
+test("the radio's decoder and the page agree on format 2: pd120_pack.frames is as pd120_yuv.frames", async () => {
+  const [a, b] = await Promise.all(['yuv', 'pack'].map(async n => feed([{ bytes: await load(`pd120_${n}.frames`) }])));
+  assert.deepEqual([b.p.bad, b.r.picture.format, b.r.picture.height, b.r.picture.row, b.r.picture.missing], [0, 2, 496, a.r.picture.row, a.r.picture.missing]);
+  let sum = 0;
+  const n = 4 * 320 * a.r.picture.row;
+  for (let i = 0; i < n; i++) sum += (a.r.picture.rgba[i] - b.r.picture.rgba[i]) ** 2;
+  assert.ok(10 * Math.log10(255 ** 2 / (sum / n)) > 27, 'PSNR ' + 10 * Math.log10(255 ** 2 / (sum / n)));
 });
 
 test('file names and errors', () => {

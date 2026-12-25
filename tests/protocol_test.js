@@ -70,10 +70,11 @@ test('reset drops the frame under way', () => {
   assert.equal(got.length, 1);
 });
 
-test("the decoder's own frames: a whole picture in format 0, the start of one in format 1", async () => {
+test("the decoder's own frames: a whole picture in format 0, the start of one in formats 1 and 2", async () => {
   for (const [file, start, perRow, rows, end] of [
     ['pd120_rgb.frames', { type: 1, id: 1, mode: 1, width: 128, height: 99, format: 0 }, 256, 99, 0],
     ['pd120_yuv.frames', { type: 1, id: 1, mode: 1, width: 320, height: 496, format: 1 }, 1280, null, P.END.LOST],
+    ['pd120_pack.frames', { type: 1, id: 1, mode: 1, width: 320, height: 496, format: 2 }, 490, null, P.END.LOST],     // 960 half bytes in 10 LINEs
   ]) {
     const { got, p } = parse(await load(file), 20);
     assert.deepEqual([p.bad, p.unknown], [0, 0], file);

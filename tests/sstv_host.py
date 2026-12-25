@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
 import sstvgen as G
@@ -183,6 +184,31 @@ def robot36(save):
     check('Robot 36, fades of 1 and 2.5 s', len(ps) == 1 and ps[0][2] == (120, 0) and psnr(got, ref) > 17, 'Y %.1f dB outside them' % psnr(got, ref))
 
 
+def lossy(s, rate, seed):
+    """samples lost as with Bluetooth, in the wire's blocks of 32; every 10 ms sstv.c makes up the missing ones with the last it has"""
+    rnd = np.random.default_rng(seed)
+    out = []
+    for k in range(int(rnd.integers(1, 240)), len(s) - 240, 240):
+        got = s[k:k + 240]
+        got = got[(rnd.random(8) >= rate).repeat(32)[:240]]
+        out += [got, np.full(240 - len(got), got[-1] if len(got) else 0, '<i2')]
+    return np.concatenate(out)
+
+
+def headers():
+    """the header with samples lost: found, and other modes' headers are not taken for it"""
+    def share(code, rate, n):
+        s = G.signal(IM, snr=20, mode=8, vis=code)[:int(24000 * 2.6)]
+        with ThreadPoolExecutor() as ex:
+            ps = list(ex.map(lambda i: pictures(decode(0, lossy(s, rate, i))[0]), range(n)))
+        return sum(bool(p) and p[0][0][1] in (1, 3) and not p[0][2][1] & 2 for p in ps)
+    for rate, least in ((.015, 196), (.05, 180)):
+        n = share(8, rate, 200)
+        check('the header, %.1f %% lost' % (rate * 100), n >= least, '%d of 200 found (at least %d)' % (n, least))
+    n = [share(c, .015, 60) for c in (12, 4, 44, 40, 56)]
+    check("other modes' headers", sum(n) <= 1, '%d of 300 taken for Robot 36 or PD120' % sum(n))
+
+
 def main():
     save = sys.argv[sys.argv.index('--save') + 1] if '--save' in sys.argv else None
     build()
@@ -210,6 +236,7 @@ def main():
               'RGB %.1f dB (at least %d), slant %+.2f, rows off by %.2f at most in 95 %% (points of 128)' % (a, least, slant, np.percentile(abs(d), 95) / 5))
 
     robot36(save)
+    headers()
 
     # joined late: the picture starts at the second pulse heard
     for name, kw, first in (('no VIS', dict(vis=False, snr=20), 1), ('from the middle, clock +0.5 %', dict(cut=30, snr=20, clock=5000), 58)):
@@ -235,6 +262,9 @@ def main():
     rnd = np.random.default_rng(3)
     quiet = (np.clip(np.round(470 + 70 * rnd.standard_normal(24000 * 600)), 0, 1023) - 512) * 16
     check('10 min of noise start nothing', not decode(0, quiet.astype('<i2'))[0], '')
+    for lsb in (.3, .6):                                   # a carrier without sound: the converter's last bit now and then
+        still = ((np.round(470.3 + lsb * rnd.standard_normal(24000 * 300)) - 512) * 16).astype('<i2')
+        check('5 min of silence, %.1f steps' % lsb, not decode(0, still)[0], 'start nothing')
     t = np.arange(24000 * 60) / 24000
     voice = (np.sin(2 * np.pi * np.cumsum(1000 + 900 * np.sin(2 * np.pi * 2.3 * t) * np.sin(2 * np.pi * .37 * t)) / 24000) * 2000).astype('<i2')
     check('a wandering tone starts nothing', not decode(0, voice)[0], '')

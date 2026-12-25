@@ -79,8 +79,9 @@ without system calls or floating point. Together they keep 4.4 KB, without the a
   edges, and a line fitted to about the last 20 pulses (Robot 36: 32) gives the start and the period, in 1/65536 of a step. The period
   stays within 1 % of the mode's.
 - **Start.** The VIS header (95, Robot 36: 8), or two pulses one to three periods apart (1 % tolerance). In the second case the rows count
-  from 0
-  and END has bit 1.
+  from 0 and END has bit 1. The header's bits are heard in three parts of 10 ms each and compared with the two codes as a whole; one
+  unsure bit may be wrong. On the PC, with 1.5 % of the samples lost, 1.1 finds 200 of 200 headers and 1.0 found 189; with 5 % lost
+  194 and 146. A pulse also needs a size: in the silence of a carrier without sound the converter's last bit alone looked like pulses.
 - **End.** 248 pairs (Robot 36: 120), 4 s (Robot 36: 12 s, but 1.5 s before its 16th pulse) without a pulse, or a new VIS header. Up to then missing pulses
   are bridged, and the picture goes on in its place when the signal is back.
 - **Robot 36** sends a row in 150 ms and the two colours in turn, with half the points. A pair of rows takes two pulses, so without the
@@ -120,7 +121,7 @@ multiplications a sample where the band-pass needs about twenty, and because the
 | 20 dB, the wire at 0 V (lower half waves cut off) | 26.5 dB |
 
 The slant over a whole picture is below 0.6 points of 128 in all of them. With the clock 0.5 % off, the first pair is up to about one
-point of 128 off at its end, because the period is not known yet. Ten minutes of noise, a wandering tone and steady tones start no picture.
+point of 128 off at its end, because the period is not known yet. Ten minutes of noise, silence, a wandering tone and steady tones start no picture.
 
 Cost: about 6 ns a sample on the PC. The cost on the radio is not measured. 24 000 samples a second leave 5000 cycles a sample at
 120 MHz.
@@ -223,6 +224,10 @@ repository.
   1 in 160 other starts, and that one began again after four rows.
 - 1.0 on the radio (2026-12-24): the test card in Robot 36 from an IC-705 on 437.550 MHz, one whole picture from the header, over Bluetooth to
   Chrome on a PC ([picture](testcard/received.png)).
+- 1.1 on the radio (2026-12-25), before pulses needed a size: 20 short Robot 36 starts from an IC-705 on 437.550 MHz, 5 s of a silent carrier
+  between them, with a link. All 20 were received from the first row; one had its first rows slanted. In the silences 12 PD120
+  pictures of noise began. 1.0 does that too on the PC. With the size, the same series again: 20 of 20 from the
+  first row, two with their first rows slanted or shifted, and nothing in the silences.
 - 0.9.1 on the radio (2026-12-24), Robot 36 from an IC-705 on 437.550 MHz, 128 points with a link: one picture from the header to the
   end, tuned to +15 and to -15 kHz on the way. Its rows were in place after both losses, of about 6 and 4.5 s, and up to 3 points of 128
   off in the first 5 s. By eye, noise began at 10 kHz off and at 15 kHz nothing was left. The signal was strong; a weak one may bear less.

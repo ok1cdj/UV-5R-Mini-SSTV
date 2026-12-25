@@ -71,10 +71,11 @@ def planes36(im):
 
 
 def tones36(im, vis=True):
-    """Robot 36: a row is a 9 ms pulse, 3 ms of 1500 Hz, 88 ms of Y, 4.5 ms that tell the colour, 1.5 ms of 1900 Hz and 44 ms of the colour"""
+    """Robot 36: a row is a 9 ms pulse, 3 ms of 1500 Hz, 88 ms of Y, 4.5 ms that tell the colour, 1.5 ms of 1900 Hz and 44 ms of the colour.
+    vis: a number is another mode's code in the header"""
     f, t = [], []
     if vis:
-        bits = [8 >> k & 1 for k in range(7)]
+        bits = [(8 if vis is True else vis) >> k & 1 for k in range(7)]
         bits.append(sum(bits) & 1)
         for a, b in [(1900, .3), (1200, .01), (1900, .3), (1200, .03)] + [(1100 if k else 1300, .03) for k in bits] + [(1200, .03)]:
             f.append([a]); t.append([b])

@@ -9,7 +9,7 @@ export const DATA_MAX = 64;
 export const LINE_MAX = DATA_MAX - 6;
 export const T = { START: 1, LINE: 2, END: 3, STATUS: 4 };
 export const MODE = { UNKNOWN: 0, PD120: 1, PD180: 2, ROBOT36: 3 };
-export const FORMAT = { RGB565: 0, PD: 1 };
+export const FORMAT = { RGB565: 0, PD: 1, PACK: 2 };
 export const PLANE = { Y1: 0, RY: 1, BY: 2, Y2: 3 };
 export const STATE = { WAIT: 0, TONE: 1, IMAGE: 2 };
 export const END = { LOST: 1, NOSTART: 2 };
@@ -55,6 +55,19 @@ export function message(type, d) {
   if (type === T.STATUS && d.length === 3)
     return { type, state: d[0], rssi: v.getInt8(1), snr: d[2] };
   return null;
+}
+
+// Format 2, half a byte a point (sstv_proto.h): the points of a LINE.
+const STEPS = [0, 4, 10, 19, 32, 50, 78, 120];
+export const PACK_MAX = 2 * (LINE_MAX - 1);
+export function unpack(b) {
+  const out = new Uint8Array(2 * (b.length - 1));
+  let v = b[0];
+  for (let i = 0; i < out.length; i++) {
+    const c = b[1 + (i >> 1)] >> 4 * (i & 1) & 15, step = STEPS[c & 7];
+    out[i] = v = Math.max(0, Math.min(255, c & 8 ? v - step : v + step));
+  }
+  return out;
 }
 
 // Bytes in, in pieces of any size; whole messages out. A frame's end is also the next one's start, so after a loss the

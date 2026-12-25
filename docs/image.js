@@ -1,5 +1,5 @@
 // The picture being received, from the messages of protocol.js. No DOM.
-import { T, FORMAT, PLANE, MODE } from './protocol.js';
+import { T, FORMAT, PLANE, MODE, unpack } from './protocol.js';
 
 export const MISSING = 0x40;             // the grey of a point that did not come
 const QUIET_MS = 5000;                   // no rows for so long: the picture is closed
@@ -18,8 +18,9 @@ export class Picture {
     Object.assign(this, { id, mode, width, height, format, started: now, last: now });
     this.rgba = new Uint8ClampedArray(4 * width * height).fill(MISSING);
     for (let i = 3; i < this.rgba.length; i += 4) this.rgba[i] = 255;
-    this.pd = format === FORMAT.PD;
-    // what came, one flag a point: format 0 one plane of rows, format 1 four planes of pairs
+    this.packed = format === FORMAT.PACK;
+    this.pd = format === FORMAT.PD || this.packed;
+    // what came, one flag a point: format 0 one plane of rows, formats 1 and 2 four planes of pairs
     this.lines = this.pd ? height >> 1 : height;
     this.planes = Array.from({ length: this.pd ? 4 : 1 }, () => ({ v: new Uint8Array(this.pd ? width * this.lines : 0), got: new Uint8Array(width * this.lines) }));
     this.count = this.planes.map(() => new Uint16Array(this.lines));
@@ -30,6 +31,7 @@ export class Picture {
   }
   // false: it does not fit the picture
   line(m) {
+    if (this.packed) m = this.#unpacked(m);
     const { width: w, lines } = this, plane = this.planes[m.plane];
     const n = this.pd ? m.points.length : m.points.length >> 1;
     if (!plane || m.row >= lines || !n || m.x + n > w || (!this.pd && m.points.length & 1)) return false;
@@ -42,6 +44,12 @@ export class Picture {
     if (this.pd) this.#pair(m.row, m.x, n, m.plane);
     if (m.row > this.top) this.top = m.row;
     return true;
+  }
+  // format 2 as format 1: the colours have half the points, each stands for two
+  #unpacked(m) {
+    const p = unpack(m.points);
+    if (m.plane === PLANE.Y1 || m.plane === PLANE.Y2) return { ...m, points: p };
+    return { ...m, x: 2 * m.x, points: Uint8Array.from({ length: 2 * p.length }, (_, i) => p[i >> 1]) };
   }
   #put(i, [r, g, b]) { this.rgba[4 * i] = r; this.rgba[4 * i + 1] = g; this.rgba[4 * i + 2] = b; }
   // Without its colour a point is shown grey by its brightness; without brightness it stays missing.
@@ -107,7 +115,7 @@ export class Receiver {
     if (p.closed) { p.closed = null; this.on('resume', { picture: p }); }
   }
   #start(m) {
-    if (!m.width || !m.height || m.width > 1024 || m.height > 1024 || m.format > 1 || (m.format === FORMAT.PD && m.height & 1)) {
+    if (!m.width || !m.height || m.width > 1024 || m.height > 1024 || m.format > FORMAT.PACK || (m.format !== FORMAT.RGB565 && m.height & 1)) {
       this.on('drop', { message: m, why: 'start' });
       return;
     }
